@@ -89,6 +89,10 @@ class Pipeline:
         quality = face_quality(tr.det, aligned)
         if quality < self.registration_min_quality:
             return  # blurry, small or side-on: wait for a better crop
+        if tr.face_id is not None and quality <= tr.best_quality + 0.05 and (t - tr.last_embed_t) < 1.0:
+            return  # reuse existing embedding/identity for stable track
+        tr.best_quality = max(tr.best_quality, quality)
+        tr.last_embed_t = t
         emb = self.embedder.embed(aligned)
         best_id, sim = self.gallery.match(emb)
         self.log.info("t=%.2f embedding track=%d quality=%.2f best=%s sim=%.3f", t, tr.track_id, quality, best_id, sim)
