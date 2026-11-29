@@ -1,9 +1,9 @@
 # Results
 
-## Unmodified Baseline (`config.json`: `detection_frame_skip=2`, `det_input_size=640`, `num_threads=0`)
+## Unmodified Baseline vs Final (`config.json`: `detection_frame_skip=2`, `det_input_size=640`, `num_threads=0`)
 
-| Clip | Frames | FPS | Realtime | p50 (ms) | p95 (ms) | CPU-s | Peak RSS | Visitors | Events |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `record_20250620_184605.mp4` | 1502 | 5.26 | 0.21x | 9999.2 | 11935.7 | 1027.2 | 903 MB | 0 | 0 |
-| `record_20250620_190324.mp4` | 1502 | 7.12 | 0.28x | 7928.9 | 8733.6 | 799.8 | 918 MB | 3 | 6 |
-| `record_20250620_184807.mp4` | 1502 | 6.63 | 0.26x | 7368.1 | 10336.9 | 963.4 | 908 MB | 9 | 18 |
+| Clip | Baseline FPS | Final FPS | Speedup | Baseline p50 (ms) | Final p50 (ms) | Baseline Visitors | Final Visitors |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `record_20250620_190324.mp4` | 7.12 (0.28x) | 14.78 (0.59x) | **2.08x** | 7928.9 | 3373.5 | 3 (6 events) | 3 (6 events, 6/6 matched) |
+| `record_20250620_184807.mp4` | 6.63 (0.26x) | 13.08 (0.52x) | **1.97x** | 7368.1 | 3668.5 | 9 (18 events) | 10 (22 events) |
+| `record_20250620_184605.mp4` | 5.26 (0.21x) | — | — | 9999.2 | — | 0 (0 events) | — |
