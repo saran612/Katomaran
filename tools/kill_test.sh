@@ -34,7 +34,7 @@ out = Path("out_kill_test")
 events_jsonl = [json.loads(l) for l in (out / "events.jsonl").read_text().splitlines() if l.strip()]
 log_lines = [l for l in (out / "events.log").read_text().splitlines() if "EVENT " in l]
 db = sqlite3.connect(out / "visitors.db")
-db_rows = db.execute("SELECT face_id, event, video_time_s, crop_path FROM events").fetchall()
+db_rows = db.execute("SELECT face_id, event, video_time_s, crop FROM events").fetchall()
 db.close()
 
 crops_ok = all((out / e["crop"]).exists() for e in events_jsonl)

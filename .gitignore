@@ -1,0 +1,37 @@
+# Logs
+logs
+*.log
+.venv
+*.local
+
+# credentials
+.env
+
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Dataset
+
+dataselocal
+*.zip
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.cab
+*.iso
+
+# agent skills
+.agent
+.claude
+.gemini
