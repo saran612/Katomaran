@@ -57,8 +57,9 @@ class Pipeline:
             return  # detection runs on every `detection_frame_skip`-th frame
 
         dets = self.detector.detect(frame)
-        if not dets and (self.tracker.tracks or (self.frame_idx // self.skip) % 3 == 0):
-            # Nothing found: try the mirror image when tracks are active or periodically.
+        if not dets:
+            # Nothing found: try the mirror image as well. The detector misses more faces turned to
+            # one side than to the other, and mirroring swaps the sides.
             dets = unmirror(self.detector.detect(np.ascontiguousarray(frame[:, ::-1])), frame.shape[1])
         dets = [d for d in dets if d.size >= self.min_face_px]
         matched, new, removed = self.tracker.update(dets, t)
@@ -88,10 +89,6 @@ class Pipeline:
         quality = face_quality(tr.det, aligned)
         if quality < self.registration_min_quality:
             return  # blurry, small or side-on: wait for a better crop
-        if tr.face_id is not None and quality <= tr.best_quality + 0.05 and (t - tr.last_embed_t) < 1.0:
-            return  # reuse existing embedding/identity for stable track
-        tr.best_quality = max(tr.best_quality, quality)
-        tr.last_embed_t = t
         emb = self.embedder.embed(aligned)
         best_id, sim = self.gallery.match(emb)
         self.log.info("t=%.2f embedding track=%d quality=%.2f best=%s sim=%.3f", t, tr.track_id, quality, best_id, sim)
