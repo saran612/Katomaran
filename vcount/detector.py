@@ -29,6 +29,7 @@ class Detector:
         self.size = input_size
         self.conf = conf
         self.nms_iou = nms_iou
+        self._canvas = np.full((self.size, self.size, 3), 114, np.uint8)
         # The exported network has a fixed det_input_size x det_input_size input, so the anchor grids are
         # fixed too and are built once here.
         self.anchors = {}
@@ -45,7 +46,8 @@ class Detector:
         resized = cv2.resize(frame, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
         rh, rw = resized.shape[:2]
 
-        canvas = np.full((self.size, self.size, 3), 114, np.uint8)
+        canvas = self._canvas
+        canvas.fill(114)
         canvas[:rh, :rw] = resized
         # YOLO models are trained on RGB; swapRB converts the BGR frame.
         blob = cv2.dnn.blobFromImage(canvas, 1 / 255.0, swapRB=True)
