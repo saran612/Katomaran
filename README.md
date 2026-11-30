@@ -136,14 +136,18 @@ vcount/store.py         database, events.jsonl, events.log and crops
 - `w600k_mbf.onnx` (InsightFace `buffalo_s`): InsightFace's pretrained models are available for **non-commercial research purposes only**. See https://github.com/deepinsight/insightface#license.
 - `yolov8n-face.onnx`: YOLOv8-face by derronqi (https://github.com/derronqi/yolov8-face), GPL-3.0, built on Ultralytics YOLOv8 (AGPL-3.0). The ONNX export comes from https://github.com/hpc203/yolov8-face-landmarks-opencv-dnn.
 
-## Hardware & Optimisations
+## Hardware
 
-- **Target Hardware**: Intel Core i7-10610U (4C/8T @ 1.80GHz), 30 GB RAM, CPU-only (`CUDA_VISIBLE_DEVICES=""`, no GPU).
-- **Optimisations**:
-  1. Reuse `onnxruntime.InferenceSession` in `Detector` instead of recreating per frame.
-  2. `ORT_SEQUENTIAL` with `intra_op_num_threads=min(4, n)` and `inter_op_num_threads=1` to eliminate 8-thread contention on 4 physical cores.
-  3. Embed-once/reuse per track (re-embed only on new track, quality improvement, or >=1.0s interval).
-  4. State-driven `unmirror` gating (run mirrored detection only when tracks are active or periodically).
-  5. Periodic `out/metrics.json` updates every 2s for UI consumption.
+- **Make**: LENOVO
+- **Model**: 20S00036US
+- **Processor**: Intel Core i7-10610U (4C/8T @ 1.80GHz)
+- **RAM**: 30 GB
+- **GPU**: No (`CUDA_VISIBLE_DEVICES=""`, CPU-only)
+
+## Optimisations
+
+1. Reuse `onnxruntime.InferenceSession` in `Detector` instead of recreating per frame.
+2. `ORT_SEQUENTIAL` with `intra_op_num_threads=min(4, n)` and `inter_op_num_threads=1` to eliminate 8-thread contention on 4 physical cores.
+3. Periodic `out/metrics.json` updates every 2s for UI consumption.
 
 This project is a part of a hackathon run by https://katomaran.com
