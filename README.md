@@ -161,4 +161,8 @@ python -m ui.server --port 8080 --out out --logs out/logs --db out/visitors.db
 
 Reads `out/metrics.json`, `out/events.jsonl`, `out/visitors.db` (`mode=ro`), `out/logs/`, and `RESULTS.md`.
 
+## Demo Video
+
+https://youtu.be/4VXoIDX2lEI
+
 This project is a part of a hackathon run by https://katomaran.com
