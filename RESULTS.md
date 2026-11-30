@@ -1,12 +1,12 @@
 # Results
 
 **Machine:** LENOVO 20S00036US, Intel Core i7-10610U (4C/8T @ 1.80 GHz), 30 GB RAM, no GPU (`CUDA_VISIBLE_DEVICES=""`), Arch Linux, Python 3.12.16.
-**Conditions:** AC power, CPU-only, warm cache. Baseline ran first; final ran after on the same clips (thermal throttling causes sustained FPS to drop ~16–46% over a 60s run).
+**Conditions:** AC power, CPU-only, warm cache. Baseline ran first on a cooler machine, so the speedup is conservative (laptop thermal throttling causes sustained FPS to drop ~16–46% over a 60s run).
 **Config (unchanged from baseline):** `detection_frame_skip=2`, `det_input_size=640`, `det_conf=0.5`, `num_threads=0`.
 **Metrics (from `eval.py`):**
 - **FPS**: `frames_processed / wall_s` (processed frames per second).
 - **Nx** (e.g. `0.59x`): `FPS / video_fps` (speed relative to the video's native 25.03 fps).
-- **p50 (ms)**: median per-frame latency from frame read to processed (`latency_ms_p50`).
+- **p50 (ms)**: median per-frame latency from frame read to processed (`latency_ms_p50`). Note: p50 latency is queue wait in offline file processing (frames buffered in `Prefetcher`), not per-frame compute; at 0.48–0.59x real-time, live RTSP relies on `LiveSource` dropping stale frames.
 
 ## Scorecard
 
