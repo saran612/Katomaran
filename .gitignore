@@ -10,3 +10,4 @@ logs/
 *.db
 *.mp4
 .env
+ui/__pycache__/

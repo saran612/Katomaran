@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visitor Counter Monitor</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--card); border-bottom:1px solid #334155; }
+  nav { display:flex; gap:8px; }
+  button.tab { background:transparent; color:var(--muted); border:1px solid #334155; padding:6px 14px; border-radius:6px; cursor:pointer; font-weight:600; }
+  button.tab.active { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+  .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; text-transform:uppercase; }
+  .running { background:#14532d; color:#86efac; }
+  .stale { background:#78350f; color:#fde68a; }
+  .waiting { background:#334155; color:#cbd5e1; }
+  .err { background:#7f1d1d; color:#fca5a5; }
+  main { padding:20px; max-width:1100px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+  .card { background:var(--card); padding:14px; border-radius:8px; border:1px solid #334155; }
+  .label { font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .val { font-size:24px; font-weight:700; }
+  .feed { display:flex; flex-direction:column; gap:8px; }
+  .ev { display:flex; align-items:center; gap:12px; background:var(--card); padding:10px; border-radius:8px; border:1px solid #334155; }
+  .ev img { width:48px; height:48px; object-fit:cover; border-radius:6px; background:#0f172a; }
+  pre { background:var(--card); padding:14px; border-radius:8px; overflow:auto; border:1px solid #334155; font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div><strong>Visitor Counter</strong> <span id="status" class="badge waiting">waiting</span></div>
+  <nav>
+    <button class="tab active" onclick="showTab('live', this)">Live</button>
+    <button class="tab" onclick="showTab('integrity', this)">Integrity</button>
+    <button class="tab" onclick="showTab('scorecard', this)">Scorecard</button>
+    <button class="tab" onclick="showTab('source', this)">Source</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-live">
+    <div class="grid">
+      <div class="card"><div class="label">FPS</div><div class="val" id="fps">-</div></div>
+      <div class="card"><div class="label">Visitors</div><div class="val" id="visitors">-</div></div>
+      <div class="card"><div class="label">Frames</div><div class="val" id="frames">-</div></div>
+      <div class="card"><div class="label">Uptime (s)</div><div class="val" id="uptime">-</div></div>
+    </div>
+    <h3>Recent Events</h3>
+    <div id="feed" class="feed"></div>
+  </section>
+
+  <section id="tab-integrity" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div class="label">Crash-Consistency Status</div>
+      <div id="int-badge" class="badge waiting">checking</div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="label">events.jsonl</div><div class="val" id="int-jsonl">-</div></div>
+      <div class="card"><div class="label">DB rows</div><div class="val" id="int-db">-</div></div>
+      <div class="card"><div class="label">Crop files</div><div class="val" id="int-crops">-</div></div>
+      <div class="card"><div class="label">Duplicates</div><div class="val" id="int-dups">-</div></div>
+    </div>
+  </section>
+
+  <section id="tab-scorecard" class="hidden">
+    <pre id="scorecard-raw">Loading...</pre>
+  </section>
+
+  <section id="tab-source" class="hidden">
+    <pre id="source-raw">Loading...</pre>
+  </section>
+</main>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showTab(name, btn) {
+  for (const s of document.querySelectorAll('main section')) s.classList.add('hidden');
+  for (const b of document.querySelectorAll('button.tab')) b.classList.remove('active');
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  btn.classList.add('active');
+}
+async function poll() {
+  try {
+    const m = await (await fetch('/api/metrics')).json();
+    const st = document.getElementById('status');
+    st.textContent = m.status || 'waiting';
+    st.className = 'badge ' + (m.status || 'waiting');
+    document.getElementById('fps').textContent = m.fps ?? '-';
+    document.getElementById('visitors').textContent = m.counts?.visitors ?? '-';
+    document.getElementById('frames').textContent = m.frames_processed ?? '-';
+    document.getElementById('uptime').textContent = m.uptime_s ?? '-';
+  } catch {}
+  try {
+    const ev = await (await fetch('/api/events')).json();
+    const feed = document.getElementById('feed');
+    feed.innerHTML = (ev.events || []).slice(0, 20).map(e => `
+      <div class="ev">
+        <img src="/crops/${esc(e.crop)}" alt="crop" loading="lazy">
+        <div>
+          <strong>Face #${esc(e.face_id)}</strong>
+          <span class="badge ${e.event === 'entry' ? 'running' : 'stale'}">${esc(e.event)}</span>
+          <div class="label">t=${esc(e.video_time_s?.toFixed?.(2) ?? e.video_time_s)}s | bbox=${esc(JSON.stringify(e.bbox))}</div>
+        </div>
+      </div>`).join('');
+  } catch {}
+  try {
+    const i = await (await fetch('/api/integrity')).json();
+    const b = document.getElementById('int-badge');
+    b.textContent = i.ok ? 'CONSISTENT' : 'MISMATCH';
+    b.className = 'badge ' + (i.ok ? 'running' : 'err');
+    document.getElementById('int-jsonl').textContent = i.jsonl ?? '-';
+    document.getElementById('int-db').textContent = i.db ?? '-';
+    document.getElementById('int-crops').textContent = i.crops ?? '-';
+    document.getElementById('int-dups').textContent = i.duplicates ?? '-';
+  } catch {}
+}
+fetch('/api/scorecard').then(r => r.json()).then(d => document.getElementById('scorecard-raw').textContent = d.raw || '');
+fetch('/api/source').then(r => r.json()).then(d => document.getElementById('source-raw').textContent = JSON.stringify(d, null, 2));
+poll();
+setInterval(poll, 1500);
+</script>
+</body>
+</html>

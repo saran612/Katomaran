@@ -150,4 +150,15 @@ vcount/store.py         database, events.jsonl, events.log and crops
 2. `ORT_SEQUENTIAL` with `intra_op_num_threads=min(4, n)` and `inter_op_num_threads=1` to eliminate 8-thread contention on 4 physical cores.
 3. Periodic `out/metrics.json` updates every 2s for UI consumption.
 
+## Dashboard (optional)
+
+A read-only monitoring UI (no extra dependencies beyond Python 3.12 stdlib):
+
+```bash
+pip install -r ui/requirements.txt
+python -m ui.server --port 8080 --out out --logs out/logs --db out/visitors.db
+```
+
+Reads `out/metrics.json`, `out/events.jsonl`, `out/visitors.db` (`mode=ro`), `out/logs/`, and `RESULTS.md`.
+
 This project is a part of a hackathon run by https://katomaran.com
