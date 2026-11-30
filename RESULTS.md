@@ -25,8 +25,8 @@
 - **Added (not a speed change):** Periodic `out/metrics.json` updates every 2s for UI consumption.
 - **Reverted:** `embed-once/reuse` and `unmirror` gating, which split a visitor into two IDs on `184807` (22 events vs 18).
 
-## Where the time goes (final, `bench.py` on `184807.mp4`)
-Per-frame averages: `detect` 112.9 ms (per-frame amortized at `detection_frame_skip=2`, ~89% of frame time) | `decode` 5.8 ms | `embed` 3.6 ms | `db` 3.5 ms | `match` 0.2 ms (RSS 324 MB).
+## Where the time goes (final, solo `bench.py` on `184807.mp4` at 13.92 fps = 71.8 ms/frame)
+Per-frame averages: `detect` 61.9 ms (~86% of frame time) | `decode` 3.8 ms | `db` 3.4 ms | `embed` 2.6 ms | `match` 0.1 ms (RSS 299 MB).
 
 ## Integrity
 `events.jsonl` = `visitors.db` rows = `events.log` lines = crop files = 6 on `190324`; `eval.py --kill-after` (1s, 2s, 3s) all passed.
