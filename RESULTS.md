@@ -33,3 +33,42 @@ Per-frame averages: `detect` 61.9 ms (~86% of frame time) | `decode` 3.8 ms | `d
 
 ## Limits (honest)
 Verified on 3 clips (`190324`, `184807`, `184605`); full 23-clip regression and local `mediamtx` RTSP soak were not executed. Sustained FPS drops ~16–46% over a run on this laptop due to thermal throttling.
+
+<details>
+<summary>Raw eval.py scorecards (baseline vs final)</summary>
+
+```text
+# Baseline: record_20250620_190324.mp4
+  Speed         7.12 fps, 0.28x real time (video is 25.03 fps); over the run: first tenth 8.39 fps, last tenth 6.57 fps (-22%)
+  Latency       per frame: typical (p50) 7928.9 ms, p95 8733.6 ms, worst 9304.7 ms
+  CPU           799.8 CPU-seconds, 3.78 cores busy on average (47.3% of 8 logical cores)
+  Memory        peak 918 MB, growth during the run -9.0 MB (-3.65 MB per minute)
+  Output check  PASS: 6 events, 3 visitors - every entry has an exit; every event has its crop, database row and log line
+
+# Final: record_20250620_190324.mp4
+  Speed         14.78 fps, 0.59x real time (video is 25.03 fps); over the run: first tenth 19.29 fps, last tenth 15.23 fps (-21%)
+                vs baseline: 2.08x the baseline's 7.12 fps
+  Latency       per frame: typical (p50) 3373.5 ms, p95 4240.2 ms, worst 5207.6 ms
+  CPU           467.2 CPU-seconds, 4.58 cores busy on average (57.2% of 8 logical cores)
+  Memory        peak 918 MB, growth during the run +0.1 MB (+0.06 MB per minute)
+  Output check  PASS: 6 events, 3 visitors - every entry has an exit; every event has its crop, database row and log line
+                vs baseline: 6 of 6 baseline events matched (within 0.25 s), 6 events now; output unchanged
+
+# Baseline: record_20250620_184807.mp4
+  Speed         6.63 fps, 0.26x real time (video is 25.03 fps); over the run: first tenth 5.83 fps, last tenth 9.29 fps (+59%)
+  Latency       per frame: typical (p50) 7368.1 ms, p95 10336.9 ms, worst 12468.2 ms
+  CPU           963.4 CPU-seconds, 4.25 cores busy on average (53.1% of 8 logical cores)
+  Memory        peak 908 MB, growth during the run +7.9 MB (+2.99 MB per minute)
+  Output check  PASS: 18 events, 9 visitors - every entry has an exit; every event has its crop, database row and log line
+
+# Final: record_20250620_184807.mp4
+  Speed         14.03 fps, 0.56x real time (video is 25.03 fps); over the run: first tenth 12.97 fps, last tenth 16.84 fps (+30%)
+                vs baseline: 2.12x the baseline's 6.63 fps
+  Latency       per frame: typical (p50) 3430.0 ms, p95 4681.5 ms, worst 4824.3 ms
+  CPU           541.1 CPU-seconds, 5.04 cores busy on average (63.0% of 8 logical cores)
+  Memory        peak 918 MB, growth during the run +9.9 MB (+7.88 MB per minute)
+  Output check  PASS: 18 events, 9 visitors - every entry has an exit; every event has its crop, database row and log line
+                vs baseline: 18 of 18 baseline events matched (within 0.25 s), 18 events now; output unchanged
+```
+
+</details>
